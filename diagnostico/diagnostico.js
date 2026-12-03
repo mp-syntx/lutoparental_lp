@@ -25,7 +25,7 @@ const BLOCOS=[
   r:['A política foi pensada para diferentes arranjos familiares e para situações que fogem do roteiro esperado.','A política cobre bem a gestação tradicional, mas outras formas de família e situações mais complexas ficam em segundo plano.','A política foi desenhada para um único modelo de família, e quem está fora dele precisa negociar caso a caso.']}
 ];
 const FAIXAS=[
- {min:28,cls:'g',n:'Nível avançado',f:'28 a 36 pontos',h:'Política madura.',p:'A empresa acompanha as famílias do planejamento ao luto. O próximo passo é medir resultados e manter as lideranças atualizadas.'},
+ {min:28,cls:'g',n:'Nível avançado',f:'28 a 36 pontos',h:'Política madura.',p:'A empresa acompanha as famílias do planejamento ao retorno após a licença. O próximo passo é medir resultados e manter as lideranças atualizadas.'},
  {min:13,cls:'b',n:'Nível intermediário',f:'13 a 27 pontos',h:'Boa base, com lacunas.',p:'Alguns momentos da jornada ficam descobertos. Os blocos com menor pontuação mostram por onde começar.'},
  {min:0,cls:'r',n:'Nível inicial',f:'0 a 12 pontos',h:'Hora de estruturar.',p:'A parentalidade ainda depende de cada família e de cada liderança. O luto parental e o retorno ao trabalho costumam ser os pontos de partida mais urgentes.'}
 ];
