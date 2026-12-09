@@ -1,6 +1,7 @@
 /*
  * Cadastro (formulário A da AC), usado na LP e no Diagnóstico.
- * EVA.iniciarCadastro(form, { origem, aoConcluir(cadastro) })
+ * EVA.iniciarCadastro(form, { origem, aoConcluir(cadastro), form: 'cadastro' })
+ * A AC só responde depois de rodar as automações do formulário (8 a 15 s); sem resposta em 5 s, segue em frente.
  * O formulário precisa ter os campos: nome, email, empresa, cargo, porte, tel (opcional).
  */
 (function () {
@@ -92,15 +93,30 @@
       enviando = true;
       botao.disabled = true;
       botao.textContent = 'Enviando…';
-      EVA.enviar('cadastro', pares).then(function () {
+      var concluido = false;
+      function sucesso(via) {
+        if (concluido) return;
+        concluido = true;
+        clearTimeout(espera);
         var c = { nome: v('nome').split(' ')[0], nomeCompleto: v('nome'), email: v('email'), empresa: v('empresa') };
         EVA.salvarCadastro(c);
-        EVA.evento('cadastro_concluido', { origem: opcoes.origem || '' });
+        EVA.evento(via === 'tempo' ? 'cadastro_liberado_por_tempo' : 'cadastro_concluido', { origem: opcoes.origem || '' });
         enviando = false;
         botao.disabled = false;
         botao.innerHTML = rotulo;
         if (opcoes.aoConcluir) opcoes.aoConcluir(c);
+      }
+      var espera = setTimeout(function () { sucesso('tempo'); }, 5000);
+      EVA.enviar(opcoes.form || 'cadastro', pares).then(function () {
+        if (concluido) EVA.evento('cadastro_concluido', { origem: opcoes.origem || '', apos_liberar: true });
+        else sucesso('resposta');
       }, function (err) {
+        var motivo = (err && err.message) || 'desconhecido';
+        if (window.console) console.warn('[eva] erro no cadastro:', motivo);
+        EVA.evento('cadastro_erro', { origem: opcoes.origem || '', motivo: motivo.slice(0, 100), apos_liberar: concluido });
+        if (concluido) return;
+        concluido = true;
+        clearTimeout(espera);
         enviando = false;
         botao.disabled = false;
         botao.innerHTML = rotulo;

@@ -14,7 +14,7 @@ const BLOCOS=[
  {t:'Luto parental',c:'Luto parental',cor:'#1D3E31',pt:'#fff',pk:'#74BDD5',fita:'#74BDD5',fo:1,rot:'-90deg',bo:-.252,
   d:'Perdas gestacionais, perinatais e neonatais são frequentes, pouco faladas e costumam pegar o RH sem referência: quem liga, o que contar à equipe, qual licença se aplica, como organizar o retorno.',
   i:['Orientação escrita para casos de perda gestacional, perinatal ou neonatal','Definição de quem faz o primeiro contato e de como separar questões práticas do cuidado','Licenças aplicáveis conhecidas por RH e folha, inclusive para o parceiro ou a parceira','Apoio psicológico com profissionais preparados para o luto parental','Orientação para a comunicação com a equipe e para o retorno ao trabalho','Cuidado com quem viveu uma perda nas ações de Dia das Mães, Dia dos Pais e outras datas'],
-  r:['A empresa sabe o que fazer quando uma perda acontece, e quem está de luto encontra acolhimento sem precisar explicar tudo do zero.','Há boa vontade, mas cada caso é resolvido de um jeito, conforme a liderança e a pessoa do RH envolvidas.','O luto parental ainda não é reconhecido na empresa. O e-book <i>Quando o luto chega ao trabalho</i> é um bom ponto de partida.']},
+  r:['A empresa sabe o que fazer quando uma perda acontece, e quem está de luto encontra acolhimento sem precisar explicar tudo do zero.','Há boa vontade, mas cada caso é resolvido de um jeito, conforme a liderança e a pessoa do RH envolvidas.','O luto parental ainda não é reconhecido na empresa.']},
  {t:'Liderança e cultura',c:'Liderança e cultura',cor:'#B8255A',pt:'#fff',pk:'#F3A9C3',fita:'#E8236C',fo:1,rot:'90deg',bo:-.317,
   d:'Políticas só funcionam quando as lideranças sabem aplicá-las e quando falar de família no trabalho é bem-visto.',
   i:['Lideranças preparadas para conversar sobre parentalidade e luto','Parentalidade em pauta em rodas de conversa, palestras ou grupos de afinidade','Períodos de licença considerados com cuidado nas avaliações de desempenho e nas promoções','Escuta periódica de mães, pais e cuidadores sobre o que funciona e o que falta','Uma pessoa da liderança responsável pela agenda de parentalidade','Ações de datas comemorativas pensadas para incluir diferentes experiências'],
@@ -155,8 +155,8 @@ function abrirGate(){
   EVA.evento('diagnostico_gate');
 }
 function fecharGate(){$('gate').hidden=true;$('palco').hidden=false;document.querySelector('.navb').hidden=false}
-EVA.iniciarCadastro($('form-cadastro'),{origem:'diagnostico',aoConcluir:()=>{fecharGate();mostrar(1,1)}});
-document.querySelectorAll('[data-pdf]').forEach(a=>{a.href=EVA.config.pdfUrl;a.addEventListener('click',()=>EVA.evento('ebook_download',{origem:'diagnostico'}))});
+EVA.iniciarCadastro($('form-cadastro'),{origem:'diagnostico',form:'cadastroParentalidade',aoConcluir:()=>{fecharGate();mostrar(1,1)}});
+document.querySelectorAll('[data-pdf]').forEach(a=>{a.href=EVA.config.pdfParentalidadeUrl;a.addEventListener('click',()=>EVA.evento('ebook_download',{origem:'diagnostico',material:'parentalidade-2027'}))});
 const KEY_ENV='eva-checklist-enviado-v1';
 function enviarResultado(tot){
   const c=EVA.cadastro();if(!c)return;

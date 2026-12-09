@@ -171,6 +171,7 @@ button{font:inherit}
 .comecar p{font-size:15.5px}
 .comecar ul{margin:12px 0 0;padding-left:20px;font-size:14.5px;color:var(--salvia-l)}
 .comecar li{margin-bottom:4px}
+.comecar.material .btn{margin-top:16px}
 .res-acts{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px}
 .res-acts .btn-linha{color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .res-acts .btn-linha:hover{background:rgba(255,255,255,.1)}

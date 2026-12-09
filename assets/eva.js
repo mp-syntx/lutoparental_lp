@@ -14,6 +14,10 @@
     cadastro: { u: '6AD23F5B7C0C1', f: '13', or: '7ae63a8d-f0d5-49e7-b2eb-b66c1e80a9e9' },
     // formulário B #15 "Diagnóstico de parentalidade" (lista 9, tag 85)
     diagnostico: { u: '6AD23F5DB5E0F', f: '15', or: 'ca740c20-428c-4d26-82d7-3a9c43564d1d' },
+    // formulário #20 "LP Parentalidade 2027" (lista 9, tag 100; automação 50 cria o negócio). Usado no cadastro do diagnóstico
+    // desde 09/12 (pedido da Mariana: o diagnóstico entrega o e-book Parentalidade 2027, não mais o do luto)
+    cadastroParentalidade: { u: '6B186BD1B467E', f: '20', or: '4b30aa0f-6b6f-4296-8de5-4d369084ea24' },
+    pdfParentalidadeUrl: 'https://parentalidade2027.evamaternidade.com.br/assets/doc/parentalidade-2027-o-que-muda-para-as-empresas.pdf',
     // formulário 12 "Indique sua empresa" (pipeline 3, etapa 25)
     indicacao: { u: '6AD0222C091DC', f: '12', or: 'ebb93716-167b-475e-8b5d-b9a99d06cca9' },
     // PDF otimizado entregue pelo time da Eva
