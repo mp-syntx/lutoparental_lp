@@ -1,6 +1,6 @@
 /*
  * Base compartilhada da LP e do Diagnóstico (mesmo domínio):
- * configuração dos formulários da AC, envio por JSONP (proc.php, como o embed oficial),
+ * configuração dos formulários da AC, envio ao serviço da Eva no GCP,
  * UTMs da sessão e o registro local de que a pessoa já se cadastrou.
  *
  * `?teste=1` na URL liga o modo teste: valida e mostra os estados, mas não envia nada.
@@ -9,17 +9,17 @@
   // raiz do site, a partir do endereço deste script (funciona no domínio e na prévia do github.io)
   var RAIZ = new URL('..', (document.currentScript && document.currentScript.src) || location.href).href;
   var CONFIG = {
-    endpoint: 'https://bastasentir.activehosted.com/proc.php',
-    // formulário A #13 "LP Luto no trabalho" (lista 9, tag 84); `or` muda se o formulário for salvo de novo
-    cadastro: { u: '6AD23F5B7C0C1', f: '13', or: '7ae63a8d-f0d5-49e7-b2eb-b66c1e80a9e9' },
+    endpoint: 'https://eva-formularios-386744499912.southamerica-east1.run.app/enviar',
+    // formulário A #13 "LP Luto no trabalho" (lista 9, tag 84)
+    cadastro: { f: '13' },
     // formulário B #15 "Diagnóstico de parentalidade" (lista 9, tag 85)
-    diagnostico: { u: '6AD23F5DB5E0F', f: '15', or: 'ca740c20-428c-4d26-82d7-3a9c43564d1d' },
+    diagnostico: { f: '15' },
     // formulário #20 "LP Parentalidade 2027" (lista 9, tag 100; automação 50 cria o negócio). Usado no cadastro do diagnóstico
     // desde 09/12 (pedido da Mariana: o diagnóstico entrega o e-book Parentalidade 2027, não mais o do luto)
-    cadastroParentalidade: { u: '6B186BD1B467E', f: '20', or: '4b30aa0f-6b6f-4296-8de5-4d369084ea24' },
+    cadastroParentalidade: { f: '20' },
     pdfParentalidadeUrl: 'https://parentalidade2027.evamaternidade.com.br/assets/doc/parentalidade-2027-o-que-muda-para-as-empresas.pdf',
     // formulário 12 "Indique sua empresa" (pipeline 3, etapa 25)
-    indicacao: { u: '6AD0222C091DC', f: '12', or: 'ebb93716-167b-475e-8b5d-b9a99d06cca9' },
+    indicacao: { f: '12' },
     // PDF otimizado entregue pelo time da Eva
     pdfUrl: RAIZ + 'assets/doc/quando-o-luto-chega-ao-trabalho.pdf',
     diagnosticoUrl: RAIZ + 'diagnostico/',
@@ -69,8 +69,27 @@
   function cadastro() { var c = ler('localStorage', KEY_CAD); return c && c.email ? c : null; }
   function salvarCadastro(c) { gravar('localStorage', KEY_CAD, c); }
 
-  // envio por JSONP; um envio por vez (a AC responde chamando funções globais)
+  // um envio por vez
   var fila = Promise.resolve();
+  // Envio ao serviço eva-formularios (GCP), que substituiu a ActiveCampaign em 12/2026.
+  // Resolve só com a gravação confirmada. Os nomes dos campos continuam os da AC.
+  var ultimoEnvio = { corpo: '', id: '' };
+  function enviarAoServico(pares, limite) {
+    var corpo = new URLSearchParams(pares);
+    // mesmo preenchimento, mesmo id: tentar de novo não cria outro lead
+    if (corpo.toString() !== ultimoEnvio.corpo) {
+      ultimoEnvio = { corpo: corpo.toString(), id: window.crypto && crypto.randomUUID ? crypto.randomUUID() : '' };
+    }
+    corpo.append('envio_id', ultimoEnvio.id);
+    corpo.append('pagina', location.origin + location.pathname);
+    return new Promise(function (ok, falha) {
+      setTimeout(function () { falha(new Error('tempo')); }, limite);
+      fetch(CONFIG.endpoint, { method: 'POST', body: corpo, keepalive: true }).then(function (r) {
+        if (r.ok) ok(); else falha(new Error('servidor ' + r.status));
+      }, function () { falha(new Error('rede')); });
+    });
+  }
+
   function enviar(form, pares, opcoes) {
     opcoes = opcoes || {};
     var cfg = CONFIG[form];
@@ -87,18 +106,7 @@
           return;
         }
         if (!cfg || !cfg.f) { falha(new Error('config')); return; }
-        var p = [['u', cfg.u], ['f', cfg.f], ['s', ''], ['c', '0'], ['m', '0'], ['act', 'sub'], ['v', '2'], ['or', cfg.or]].concat(todos);
-        var fim = false, timer, s = document.createElement('script');
-        function acabou(fn, arg) { if (fim) return; fim = true; clearTimeout(timer); s.remove(); fn(arg); }
-        window._show_thank_you = function () { acabou(ok); };
-        window._show_unsubscribe = function () { acabou(ok); };
-        window._show_error = function (id, msg) { acabou(falha, new Error(String(msg || '').replace(/<[^>]+>/g, ''))); };
-        s.src = CONFIG.endpoint + '?' + p.map(function (x) {
-          return encodeURIComponent(x[0]) + '=' + encodeURIComponent(x[1]);
-        }).join('&') + '&jsonp=true';
-        s.onerror = function () { acabou(falha, new Error('rede')); };
-        timer = setTimeout(function () { acabou(falha, new Error('tempo')); }, 15000);
-        document.head.appendChild(s);
+        enviarAoServico([['f', cfg.f]].concat(todos), 15000).then(ok, falha);
       });
     };
     var r = fila.then(tarefa, tarefa);
